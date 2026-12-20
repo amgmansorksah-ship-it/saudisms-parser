@@ -89,7 +89,7 @@ def _set_field(fields: dict[str, str], field: str, value: str) -> None:
     if field in fields:
         raise AmbiguousMessageError("A transaction field appears more than once.")
     if not value:
-        raise InvalidMessageError("A transaction field is empty.")
+        raise InvalidMessageError("A transaction field is empty.", field=field)
     fields[field] = value
 
 
@@ -119,7 +119,7 @@ def read_fields(message: str) -> LabeledFields:
     if label_key(fields.get("status", "completed")) not in _COMPLETED:
         raise UnsupportedMessageError("The message does not describe a completed transaction.")
     if "amount" not in fields:
-        raise InvalidMessageError("The message is missing the transaction amount.")
+        raise InvalidMessageError("The message is missing the transaction amount.", field="amount")
     if "date_time" in fields and ("date" in fields or "time" in fields):
         raise AmbiguousMessageError("The message contains overlapping date or time fields.")
 

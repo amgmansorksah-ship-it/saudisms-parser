@@ -4,19 +4,21 @@
 
 SaudiSMS Parser is a Python 3.11+ library and command-line tool for extracting structured transaction data from Arabic and English banking SMS. After installation, it runs offline with the Python standard library.
 
-## Coverage in 0.1.0
+## Coverage
 
 The preview parses one message at a time using a [generic labeled format](docs/message-format.md). It recognizes purchase, withdrawal, deposit, transfer, and refund. Use the [synthetic examples](examples/README.md) to try the API before connecting it to your application.
 
-| Priority bank | Explicit name or sender aliases | Verified SMS templates |
+| Priority bank | Explicit name or sender aliases | Bank-specific layouts in 0.1.1 |
 | --- | --- | --- |
-| Alinma | Recognized | Pending |
+| Alinma | Recognized | Two Arabic SAR Apple Pay purchase layouts, [locally checked](docs/alinma-validation.md#validation-results) |
 | Al Rajhi | Recognized | Pending |
 | Saudi National Bank (SNB) | Recognized | Pending |
 | Riyad Bank | Recognized | Pending |
 | Bank Albilad | Recognized | Pending |
 
 An alias identifies a supplied label. SMS origin and whether the underlying transaction occurred require independent verification.
+
+The Alinma layouts cover online and point-of-sale purchases. Pass an explicit Alinma sender hint through **sender="Alinma"** in Python or **--sender Alinma** in the CLI. The local pilot covered eight cases from one participant.
 
 ## Install from the project folder
 

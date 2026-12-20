@@ -3,9 +3,10 @@
 import re
 import unicodedata
 
-from .banks import resolve_bank
+from .banks import bank_name, resolve_bank
 from .dates import parse_date_field, parse_date_time, parse_time
-from .errors import AmbiguousMessageError, InvalidMessageError
+from .errors import AmbiguousMessageError, InvalidMessageError, UnsupportedMessageError
+from .formats.alinma import read_purchase
 from .formats.labeled import read_fields
 from .models import Transaction
 from .money import parse_money
@@ -33,31 +34,41 @@ def _read_card(value: str | None) -> str | None:
         return None
     match = _MASKED_CARD.fullmatch(value)
     if match is None:
-        raise InvalidMessageError("The card field requires only the last four digits or a mask.")
+        raise InvalidMessageError(
+            "The card field requires only the last four digits or a mask.", field="masked_card"
+        )
     return f"****{match[1]}"
 
 
 def _read_merchant(value: str | None) -> str | None:
     if value and (len(value) > 100 or _SENSITIVE_MERCHANT.search(value)):
-        raise InvalidMessageError("The merchant field contains an unsupported value.")
+        raise InvalidMessageError(
+            "The merchant field contains an unsupported value.", field="merchant"
+        )
     return value
 
 
 def parse_sms(message: str, *, sender: str | None = None) -> Transaction:
-    """Parse one labeled SMS. Expected failures raise a ParseError subclass.
+    """Parse one SMS. Expected failures raise a ParseError subclass.
 
-    The sender is optional metadata used to recognize a bank alias. Parsing
-    operates on text supplied by the caller and performs no I/O.
+    The sender is caller-supplied metadata used to recognize a bank alias and
+    enable candidate layouts for that bank. It does not authenticate the SMS.
+    Parsing performs no I/O.
     """
     normalized = _normalize(message, MAX_MESSAGE_LENGTH)
     if not normalized:
         raise InvalidMessageError("The message is empty.")
     normalized_sender = _normalize(sender, _MAX_SENDER_LENGTH) if sender is not None else None
 
-    parsed = read_fields(normalized)
+    alinma_purchase = (
+        read_purchase(normalized) if bank_name(normalized_sender) == "Alinma Bank" else None
+    )
+    parsed = alinma_purchase or read_fields(normalized)
     fields = parsed.values
     amount, currency = parse_money(fields["amount"])
     assert currency is not None  # Transaction amounts require a currency.
+    if alinma_purchase is not None and currency != "SAR":
+        raise UnsupportedMessageError("The Alinma purchase layouts are supported for SAR only.")
 
     balance, balance_currency = None, None
     if "balance" in fields:

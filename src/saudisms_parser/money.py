@@ -27,7 +27,10 @@ def parse_money(value: str, *, balance: bool = False) -> tuple[Decimal, str | No
     """Parse a transaction amount or a balance with an optional currency."""
     match = _MONEY.fullmatch(label_key(value).replace("−", "-"))
     if match is None:
-        raise InvalidMessageError("A money field has an invalid amount or currency.")
+        raise InvalidMessageError(
+            "A money field has an invalid amount or currency.",
+            field="remaining_balance" if balance else "amount",
+        )
 
     prefix, suffix = match.group("prefix", "suffix")
     if prefix and suffix:
@@ -36,6 +39,6 @@ def parse_money(value: str, *, balance: bool = False) -> tuple[Decimal, str | No
     amount = Decimal(match["number"].translate(_SEPARATORS))
     if not balance and (currency is None or amount <= 0):
         raise InvalidMessageError(
-            "The transaction amount requires a positive value and a currency."
+            "The transaction amount requires a positive value and a currency.", field="amount"
         )
     return amount, currency

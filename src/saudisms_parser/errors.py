@@ -12,6 +12,11 @@ class InvalidMessageError(ParseError):
 
     code = "invalid_message"
 
+    def __init__(self, *args: object, field: str | None = None, reason: str | None = None) -> None:
+        super().__init__(*args)
+        self.field = field
+        self.reason = reason
+
 
 class UnsupportedMessageError(ParseError):
     """The message, field, or transaction status is outside the supported grammar."""

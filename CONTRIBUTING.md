@@ -14,7 +14,7 @@ Add a regression for each parser behavior you change. Keep rules anchored to the
 ## Propose or verify a bank format
 
 1. Open a format request with the bank, language, transaction type, and a synthetic reconstruction written from scratch. Preserve only structural features such as labels, field order, line breaks, and separators. Replace every value with invented data, including card tails, timestamps, amounts, merchant names, and reference values.
-2. If you have access to messages for that format, test the current parser on your own device. Report the expected fields and pass or fail results without raw input, extracted values, screenshots, sample dumps, or user details.
+2. If you have access to messages for that format, test the current parser on your own device. For Alinma, use the [local validation guide](docs/alinma-validation.md). Report the expected fields and pass or fail results without raw input, extracted values, screenshots, sample dumps, or user details.
 3. A format can be listed as verified only after a maintainer can review the supported scope and evidence of local comparisons against representative notifications from independent sources. Record the bank, type, language, format distinctions, and validation limitations in the coverage table. Commit only synthetic fixtures and expected results. Leave unverified formats marked pending.
 
 ## Protect input data

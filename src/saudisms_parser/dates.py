@@ -25,25 +25,36 @@ def parse_date(value: str) -> date:
             raise AmbiguousMessageError("The transaction date could be day-first or month-first.")
         month, day = (first, second) if int(second) > 12 else (second, first)
     else:
-        raise InvalidMessageError("The transaction date requires a four-digit year.")
+        raise InvalidMessageError(
+            "The transaction date layout is unsupported.",
+            field="transaction_date",
+            reason="date_layout",
+        )
 
     try:
         return date(int(year), int(month), int(day))
     except ValueError:
-        raise InvalidMessageError("The transaction date is invalid.") from None
+        raise InvalidMessageError(
+            "The transaction date is invalid.",
+            field="transaction_date",
+            reason="calendar_date",
+        ) from None
 
 
 def parse_time(value: str) -> time:
     """Parse a time with an optional Arabic or English period or an explicit offset."""
     match = _TIME.fullmatch(label_key(value))
     if match is None:
-        raise InvalidMessageError("The transaction time is invalid.")
+        raise InvalidMessageError("The transaction time is invalid.", field="transaction_time")
 
     hour = int(match["hour"])
     period = match["period"]
     if period:
         if not 1 <= hour <= 12 or match["offset"]:
-            raise InvalidMessageError("The clock period requires a 12-hour time without an offset.")
+            raise InvalidMessageError(
+                "The clock period requires a 12-hour time without an offset.",
+                field="transaction_time",
+            )
         hour = hour % 12 + (12 if period in {"pm", "م"} else 0)
 
     offset = (match["offset"] or "").upper()
@@ -51,14 +62,18 @@ def parse_time(value: str) -> time:
     try:
         return time.fromisoformat(iso_time)
     except ValueError:
-        raise InvalidMessageError("The transaction time is invalid.") from None
+        raise InvalidMessageError(
+            "The transaction time is invalid.", field="transaction_time"
+        ) from None
 
 
 def parse_date_time(value: str) -> tuple[date, time]:
     """Read a date and a time separated by a space or T."""
     match = _DATE_TIME.fullmatch(value)
     if match is None:
-        raise InvalidMessageError("The date and time field requires both a date and a time.")
+        raise InvalidMessageError(
+            "The date and time field requires both a date and a time.", field="date_time"
+        )
     return parse_date(match[1]), parse_time(match[2])
 
 

@@ -1,0 +1,40 @@
+[build-system]
+requires = ["hatchling>=1.26,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "saudisms-parser"
+version = "0.1.0"
+description = "Parse Arabic and English Saudi banking SMS locally into structured transactions."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = []
+keywords = ["saudi-arabia", "sms", "arabic", "banking", "personal-finance"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Office/Business :: Financial",
+]
+
+[project.urls]
+Repository = "https://github.com/amgmansorksah-ship-it/saudisms-parser"
+Issues = "https://github.com/amgmansorksah-ship-it/saudisms-parser/issues"
+
+[project.scripts]
+saudisms = "saudisms_parser.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/saudisms_parser"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/src", "/tests", "/examples", "/docs", "/README.md", "/README.ar.md",
+    "/CONTRIBUTING.md", "/CHANGELOG.md", "/LICENSE", "/pyproject.toml",
+]

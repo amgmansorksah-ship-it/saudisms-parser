@@ -1,0 +1,7 @@
+Bank: Alinma
+Card purchase
+Amount: SAR 45.50
+Merchant: Demo Cafe
+Date: 2026-11-19 14:05
+Available balance: SAR 1,254.50
+Card: **0000
